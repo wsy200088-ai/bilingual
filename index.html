@@ -273,8 +273,15 @@
 <section role="tabpanel" id="t3">
   <figure>
     <figcaption>買下去的那一刻，孩子多大？</figcaption>
-    <div class="fignote">以首次購買日與孩子出生年月推算。高峰在 12–17M，而非官方定位的 6M 起。</div>
+    <div class="fignote"><strong>此圖為「購買當下」的月齡</strong>（首次購買年月 − 家中最小孩子出生年月），
+    與第 1 頁「目前月齡」的購買率是不同定義。高峰在 12–17M，而非官方定位的 6M 起。</div>
     <div id="c-agebuy"></div>
+    <div class="box warn" style="margin-top:10px">
+      <h4>本圖的母體：2,970 位購買者中的 1,951 人（66%）</h4>
+      <p>另有 <strong>1,019 人（占全體購買者 34%）在會員主檔沒有小孩資料</strong>（小孩數與出生年月皆空白），
+      月齡無從判定，故不列入本圖。<strong class="hl">這不代表他們「買給大孩子」，而是資料缺漏。</strong>
+      因此本圖的百分比一律以「可判定的 1,951 人」為分母。</p>
+    </div>
   </figure>
 
   <div class="cols">
@@ -377,6 +384,10 @@
     <li><strong>銷貨資料只到 7/31。</strong>8 月的銷售尚未進入數據倉；庫存與預購數字來自業務端。</li>
     <li><strong>數量欄位不可用。</strong>銷貨明細的 qty 與金額不對應（qty=12 的那筆金額仍是一套價），故一律以筆數計算，並已與庫存檔互相驗證。</li>
     <li><strong>城市欄位為空。</strong>顧客主檔的縣市幾乎全部未填，<u>本次無法提供地域分析</u>。</li>
+    <li><strong>三分之一的購買者沒有小孩資料。</strong>2,970 位購買者中有 <strong>1,019 人（34%）</strong>在會員主檔的
+      「小孩數」與「最小孩出生年月」皆為空白，<u>無法判定購買當下的月齡</u>（第 3 頁該圖已排除並標示）。
+      需注意：空值在計算時會被當成 0 而產生「84M+」這類假月齡，判讀時務必先排除。
+      第 1 頁的「購買率」不受影響——其分子與分母同樣限定在有月齡資料的會員。</li>
   </ol>
 
   <div class="box">
@@ -564,8 +575,10 @@ function shareChart() {
 /* ---------- 5. 購買當下月齡 ---------- */
 function ageBuyChart() {
   const d = [
-    { b: '0–5M', v: 50 }, { b: '6–11M', v: 192 }, { b: '12–17M', v: 669, hi: 1 }, { b: '18–23M', v: 452, hi: 1 },
+    { b: '孕期', v: 10 }, { b: '0–5M', v: 50 }, { b: '6–11M', v: 192 },
+    { b: '12–17M', v: 669, hi: 1 }, { b: '18–23M', v: 452, hi: 1 },
     { b: '24–35M', v: 281 }, { b: '36–47M', v: 112 }, { b: '48–59M', v: 77 },
+    { b: '60–83M', v: 56 }, { b: '84M+', v: 52 },
   ];
   const W = 820, H = 270, L = 46, R = 14, T = 30, B = 42;
   const s = svg('c-agebuy', W, H);
@@ -579,13 +592,13 @@ function ageBuyChart() {
   d.forEach((o, i) => {
     const cx = L + (i + .5) * (iw / d.length), h = (o.v / max) * ih, y = T + ih - h;
     const p = el('path', { d: colPath(cx - bw / 2, y, bw, h), fill: o.hi ? 'var(--focus)' : 'var(--mute)' });
-    hover(p, `<b>購買時 ${o.b}</b><br>${fmt(o.v)} 人（占 ${(o.v / tot * 100).toFixed(0)}%）`);
+    hover(p, `<b>購買時 ${o.b}</b><br>${fmt(o.v)} 人（占可判定者 ${(o.v / tot * 100).toFixed(1)}%）`);
     s.appendChild(p);
     const lb = el('text', { x: cx, y: T + ih + 18, class: 'axt', 'text-anchor': 'middle' }); lb.textContent = o.b; s.appendChild(lb);
     if (o.hi) { const v = el('text', { x: cx, y: y - 7, class: 'vlab', 'text-anchor': 'middle' }); v.textContent = fmt(o.v); s.appendChild(v); }
   });
   const n = el('text', { x: L, y: 14, class: 'vlab sm', fill: 'var(--focus)' });
-  n.textContent = '12–23M 合計 1,121 人＝全體的 60%'; s.appendChild(n);
+  n.textContent = `12–23M 合計 1,121 人＝可判定者（${fmt(tot)} 人）的 57%`; s.appendChild(n);
 }
 
 /* ---------- 6/7. 胎次・新舊客（小型橫條） ---------- */
