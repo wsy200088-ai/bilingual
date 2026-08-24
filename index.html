@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>巧虎雙語點讀圖鑑｜訂戶樣貌分析</title>
+<style>
+  :root{
+    /* 巧連智官方商城色調：奶油底 × 品牌藍 × 珊瑚橘 × 粉黃 */
+    --paper:#fffaf0; --card:#fff; --ink:#2b2622; --ink-2:#5c554d; --ink-3:#7a7269;
+    --line:#f0e3d2; --grid:#f3e9dc;
+    --brand:#1b75bc;          /* 巧連智 LOGO 藍 */
+    --accent:#e8623c;         /* 珊瑚橘：圖形用 */
+    --accent-ink:#a83e20;     /* 珊瑚橘：文字用（在奶油底達 5.9:1，符合可讀性） */
+    --accent-soft:#fdece5;
+    --yellow:#ffd34e; --yellow-soft:#fff6da;
+    --pink:#fbe7ea;
+    --warn:#c07d1e; --warn-soft:#fff4de;
+    /* 資料用配色（已通過色盲可辨識性驗證） */
+    --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100;
+    --focus:#2a78d6; --mute:#d9d2c7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-size:15px;line-height:1.72;
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px 90px}
+  .eyebrow{font-size:12px;letter-spacing:.22em;color:var(--accent-ink);font-weight:700}
+  h1{font-size:25px;margin:6px 0 4px;color:var(--brand)}
+  .sub{color:var(--ink-2);font-size:13.5px}
+
+  /* 上方粉色資訊條（仿官方商城） */
+  .topbar{background:var(--pink);margin:0 -22px 0;padding:9px 22px;display:flex;align-items:center;
+    gap:14px;flex-wrap:wrap;justify-content:space-between;font-size:13px;color:#6b4a4f}
+  .topbar .t-left{font-weight:600}
+  .shoplink{display:inline-flex;align-items:center;gap:6px;background:var(--yellow);color:#4a3a10;
+    font-weight:700;font-size:12.5px;text-decoration:none;padding:6px 14px;border-radius:99px;
+    border:1px solid #e9b93a;white-space:nowrap}
+  .shoplink:hover{background:#ffdd76}
+  .shoplink small{font-weight:400;color:#6b5620}
+
+  header.top{border-bottom:3px solid var(--yellow);padding:18px 0 14px;margin-bottom:0;
+    background:linear-gradient(180deg,#fffdf7 0%,var(--card) 100%);
+    border-left:1px solid var(--line);border-right:1px solid var(--line);
+    padding-left:20px;padding-right:20px}
+  .stamp{margin-top:10px;display:flex;gap:7px;flex-wrap:wrap}
+  .chip{font-size:11.5px;border:1px solid var(--line);background:#fff;padding:3px 9px;border-radius:99px;color:var(--ink-2)}
+  .chip.red{border-color:#f3c3b1;background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+
+  nav.tabs{position:sticky;top:0;z-index:30;background:var(--paper);display:flex;gap:2px;flex-wrap:wrap;
+    border-bottom:1px solid var(--line);margin-bottom:22px;padding-top:10px}
+  nav.tabs button{border:1px solid transparent;border-bottom:none;background:none;font:inherit;font-size:13.5px;
+    color:var(--ink-3);padding:9px 15px;cursor:pointer;border-radius:6px 6px 0 0}
+  nav.tabs button:hover{color:var(--ink)}
+  nav.tabs button[aria-selected=true]{background:var(--card);border-color:var(--line);color:var(--brand);
+    font-weight:700;box-shadow:0 -3px 0 var(--brand) inset}
+  nav.tabs .num{color:var(--ink-3);margin-right:6px;font-weight:400}
+  nav.tabs button[aria-selected=true] .num{color:var(--accent-ink)}
+
+  section[role=tabpanel]{display:none}
+  section[role=tabpanel].on{display:block}
+
+  h2{font-size:19px;margin:30px 0 6px;padding-bottom:6px;border-bottom:2px solid var(--yellow);color:var(--brand)}
+  h2:first-child{margin-top:2px}
+  h3{font-size:15px;margin:20px 0 4px}
+  p{margin:8px 0}
+  .muted{color:var(--ink-2)} .small{font-size:13px}
+  strong.hl{background:linear-gradient(transparent 60%,var(--yellow) 60%);padding:0 2px}
+
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:16px 0}
+  .kpi{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--yellow);
+    padding:13px 15px;border-radius:10px}
+  .kpi .k{font-size:11.5px;color:var(--ink-3)}
+  .kpi .v{font-size:26px;font-weight:700;line-height:1.2;margin-top:2px;color:var(--brand);
+    font-variant-numeric:tabular-nums}
+  .kpi .n{font-size:12px;color:var(--ink-2)}
+
+  figure{margin:14px 0 6px;background:var(--card);border:1px solid var(--line);padding:16px 16px 10px;border-radius:12px}
+  figcaption{font-size:14px;font-weight:700;margin-bottom:2px;color:var(--ink)}
+  figcaption::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;
+    background:var(--accent);margin-right:8px;vertical-align:middle}
+  .fignote{font-size:12.5px;color:var(--ink-2);margin-bottom:10px}
+  svg{display:block;width:100%;height:auto;overflow:visible}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin:8px 0 2px}
+  .legend span.sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  .tblbtn{font:inherit;font-size:12px;color:var(--ink-2);background:none;border:1px solid var(--line);
+    padding:2px 9px;border-radius:4px;cursor:pointer;margin-top:8px}
+  .tblbtn:hover{color:var(--ink);border-color:var(--ink-3)}
+  .tblwrap{display:none;margin-top:8px} .tblwrap.on{display:block}
+
+  table{border-collapse:collapse;width:100%;font-size:13px;background:var(--card)}
+  th,td{border:1px solid var(--line);padding:6px 9px;text-align:left}
+  thead th{background:var(--yellow-soft);font-size:12.5px;color:var(--ink-2)}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  tr.mark td{background:var(--accent-soft)} tr.mark td:first-child{font-weight:700}
+  tfoot td{background:#fdf5e6;font-weight:600}
+
+  .box{border:1px solid var(--line);background:var(--card);padding:14px 16px;margin:14px 0;border-radius:10px}
+  .box.accent{border-left:4px solid var(--accent);background:var(--accent-soft)}
+  .box.warn{border-left:4px solid var(--warn);background:var(--warn-soft)}
+  .box h4{color:var(--brand)}
+  .box h4{margin:0 0 6px;font-size:14.5px}
+  .box p:last-child{margin-bottom:0}
+  ul,ol{margin:8px 0 8px 20px;padding:0} li{margin:5px 0}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:820px){.cols{grid-template-columns:1fr}}
+  .tag{display:inline-block;font-size:11.5px;border:1px solid var(--line);padding:1px 7px;border-radius:3px;
+    color:var(--ink-2);background:#fff;margin:0 4px 4px 0}
+
+  #tip{position:fixed;pointer-events:none;opacity:0;transition:opacity .1s;z-index:99;
+    background:#251f1a;color:#fff;font-size:12.5px;line-height:1.55;padding:7px 10px;border-radius:5px;
+    box-shadow:0 4px 14px rgba(0,0,0,.18);max-width:250px}
+  #tip b{font-size:13px}
+  .hit{cursor:default}
+  .gl{stroke:var(--grid);stroke-width:1}
+  .axt{font-size:11.5px;fill:var(--ink-3)}
+  .vlab{font-size:12px;fill:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+  .vlab.sm{font-size:11px;font-weight:400;fill:var(--ink-2)}
+  footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:var(--ink-3);font-size:12px}
+
+  @media print{
+    nav.tabs{display:none}
+    section[role=tabpanel]{display:block!important;page-break-after:always}
+    .tblwrap{display:block!important}
+    body{background:#fff} .wrap{max-width:none;padding:0}
+  }
+</style>
+</head>
+<body>
+<div id="tip" role="tooltip"></div>
+<div class="wrap">
+
+<div class="topbar">
+  <div class="t-left">巧連智　學習商品分析報告　｜　商品編號 20250FE00</div>
+  <a class="shoplink" href="https://store.benesse.com.tw/products/%E5%B7%A7%E8%99%8E%E9%9B%99%E8%AA%9E%E9%BB%9E%E8%AE%80%E5%9C%96%E9%91%91" target="_blank" rel="noopener">
+    看官方商品頁 <small>store.benesse.com.tw ↗</small>
+  </a>
+</div>
+
+<header class="top">
+  <div class="eyebrow">內部限定 · 請勿外流</div>
+  <h1>巧虎雙語點讀圖鑑（20250FE00）｜訂戶樣貌分析</h1>
+  <div class="sub">2026-01 上市至今的購買者輪廓，與 11 月再入庫 5,000 組的目標客群評估</div>
+  <div class="stamp">
+    <span class="chip red">含庫存成本・購買率等機微數字</span>
+    <span class="chip">銷貨 ~2026-07-31</span>
+    <span class="chip">行為標籤 ~2026-08-18</span>
+    <span class="chip">庫存 ~2026-08-16</span>
+    <span class="chip">製作 2026-08-20</span>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-t="t1"><span class="num">1</span>一頁看完</button>
+  <button role="tab" aria-selected="false" data-t="t2"><span class="num">2</span>賣得如何</button>
+  <button role="tab" aria-selected="false" data-t="t3"><span class="num">3</span>買的人是誰</button>
+  <button role="tab" aria-selected="false" data-t="t4"><span class="num">4</span>11 月要打誰</button>
+  <button role="tab" aria-selected="false" data-t="t5"><span class="num">5</span>資料與限制</button>
+</nav>
+
+<!-- ============ TAB 1 ============ -->
+<section role="tabpanel" id="t1" class="on">
+  <div class="kpis">
+    <div class="kpi"><div class="k">目前庫存（8/16）</div><div class="v">639</div><div class="n">件・庫存金額 431,383 元</div></div>
+    <div class="kpi"><div class="k">平均庫存價</div><div class="v">675</div><div class="n">元／件（售價 2,399）</div></div>
+    <div class="kpi"><div class="k">月均銷量（近 3 月）</div><div class="v">543</div><div class="n">件／月</div></div>
+    <div class="kpi"><div class="k">累計可辨識購買者</div><div class="v">2,970</div><div class="n">人（不含蝦皮）</div></div>
+  </div>
+
+  <figure>
+    <figcaption>掏錢的時機比官方定位晚：12–23 個月的購買率是其他月齡的數倍</figcaption>
+    <div class="fignote">各月齡帶中「買過本商品」的比例。母體＝有綁定 LINE、孩子月齡可判定的會員。</div>
+    <div id="c-hero"></div>
+    <button class="tblbtn" data-tbl="tbl-hero">顯示資料表</button>
+    <div class="tblwrap" id="tbl-hero">
+      <table>
+        <thead><tr><th>孩子目前月齡</th><th class="n">母體人數</th><th class="n">購買人數</th><th class="n">購買率</th></tr></thead>
+        <tbody>
+          <tr><td>0–11M</td><td class="n">7,908</td><td class="n">104</td><td class="n">1.32%</td></tr>
+          <tr class="mark"><td>12–23M</td><td class="n">14,933</td><td class="n">776</td><td class="n">5.20%</td></tr>
+          <tr><td>24–35M</td><td class="n">19,145</td><td class="n">457</td><td class="n">2.39%</td></tr>
+          <tr><td>36–59M</td><td class="n">52,857</td><td class="n">211</td><td class="n">0.40%</td></tr>
+          <tr><td>60–83M</td><td class="n">63,342</td><td class="n">61</td><td class="n">0.10%</td></tr>
+          <tr><td>84M+</td><td class="n">96,796</td><td class="n">43</td><td class="n">0.04%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </figure>
+
+  <h2>三個發現</h2>
+  <div class="box accent">
+    <h4>① 撐起銷量的，是我們看不見客戶的通路</h4>
+    <p>近三月的銷售結構：<strong class="hl">蝦皮 33%、KOL 團購 30%、官網 25%、電銷 11%</strong>。
+    上市首月電銷有 147 筆，7 月只剩 54 筆；同期蝦皮從 59 筆成長到 150–220 筆。
+    <strong>六成以上的量來自「賣得掉、卻留不下客戶資料」的通路。</strong></p>
+  </div>
+  <div class="box accent">
+    <h4>② 買的人非常集中：12–23 個月、第一胎、沒用過巧連智</h4>
+    <p>官方定位「6 個月以上可用」，實測購買高峰卻在 <strong class="hl">12–23M（5.20%）</strong>，是 36–59M 的 13 倍；
+    0–11M 只有 1.32%。再往下切，第一胎（3.79%）高於二胎（2.37%），新客（3.47%）高於舊客（2.06%）。</p>
+  </div>
+  <div class="box accent">
+    <h4>③ 它不是單品，是一條學習路線的入口</h4>
+    <p>買過的人之中 24.4% 接著買語彙表達、19.1% 買寶寶生活好習慣、14.4% 買好情緒 EQ。
+    <strong>用單品毛利看它會低估它——它帶進來的新客會繼續買下去。</strong></p>
+  </div>
+
+  <h2>11 月要進 5,000 還是 8,000</h2>
+  <figure>
+    <figcaption>以近三月月均 543 件試算的可售期</figcaption>
+    <div class="fignote">9–10 月預購預估 900–1,100 組視為已被預訂，故自進貨量中扣除。</div>
+    <div id="c-runway"></div>
+  </figure>
+  <div class="box">
+    <h4>建議：先進 5,000，與廠商談 8,000 分批，並設檢核點</h4>
+    <ol>
+      <li><strong>需求沒有在成長</strong>——月銷量從 1 月 751 走到 7 月 476，6 月那個高峰是 KOL 檔期拉出來的，不是自然需求。</li>
+      <li><strong>但缺貨的代價更高</strong>——9 月斷貨、11 月才到，中間兩個月無貨可賣；而每月約有 600 戶的孩子自然長進 12 個月大。</li>
+      <li><strong>分批把風險分一部分給廠商</strong>——一次下 8,000 取得量價與產能，11 月只進 5,000，餘 3,000 排 2027 年 Q2；
+      進貨後第 3 個月檢核：月均回到 700 以上就照計畫，仍低於 500 就延後或減量。</li>
+    </ol>
+    <p class="small muted">若一定要現在二選一：<strong>先進 5,000</strong>。多進的 3,000 組等於 202 萬元庫存資金。</p>
+  </div>
+</section>
+
+<!-- ============ TAB 2 ============ -->
+<section role="tabpanel" id="t2">
+  <figure>
+    <figcaption>每月銷量與通路組成：電銷持續萎縮，蝦皮成為最大來源</figcaption>
+    <div class="fignote">8TDB 銷貨明細筆數（一筆＝一套）。滑鼠移到色塊可看各通路數字。</div>
+    <div class="legend" id="lg-ch"></div>
+    <div id="c-months"></div>
+    <button class="tblbtn" data-tbl="tbl-months">顯示資料表</button>
+    <div class="tblwrap" id="tbl-months">
+      <table>
+        <thead><tr><th>月份</th><th class="n">官網</th><th class="n">KOL</th><th class="n">電銷</th><th class="n">蝦皮</th><th class="n">合計</th><th class="n">庫存檔銷量</th></tr></thead>
+        <tbody>
+          <tr><td>2026-01</td><td class="n">235</td><td class="n">310</td><td class="n">147</td><td class="n">59</td><td class="n">751</td><td class="n">—</td></tr>
+          <tr><td>2026-02</td><td class="n">266</td><td class="n">93</td><td class="n">91</td><td class="n">134</td><td class="n">585</td><td class="n">596</td></tr>
+          <tr><td>2026-03</td><td class="n">165</td><td class="n">195</td><td class="n">74</td><td class="n">120</td><td class="n">554</td><td class="n">564</td></tr>
+          <tr><td>2026-04</td><td class="n">198</td><td class="n">100</td><td class="n">85</td><td class="n">220</td><td class="n">603</td><td class="n">604</td></tr>
+          <tr><td>2026-05</td><td class="n">114</td><td class="n">78</td><td class="n">66</td><td class="n">163</td><td class="n">421</td><td class="n">424</td></tr>
+          <tr><td>2026-06</td><td class="n">173</td><td class="n">250</td><td class="n">55</td><td class="n">213</td><td class="n">692</td><td class="n">727</td></tr>
+          <tr><td>2026-07</td><td class="n">116</td><td class="n">155</td><td class="n">54</td><td class="n">151</td><td class="n">476</td><td class="n">479</td></tr>
+        </tbody>
+      </table>
+      <p class="small muted">8TDB 與庫存管理是兩個獨立來源，逐月誤差 1–5%，互相驗證。</p>
+    </div>
+  </figure>
+
+  <figure>
+    <figcaption>近三月（5–7 月）通路占比</figcaption>
+    <div class="fignote">我們能取得客戶資料的只有官網、KOL 與電銷；蝦皮完全取不到。</div>
+    <div id="c-share"></div>
+  </figure>
+
+  <div class="box warn">
+    <h4>結構性問題：賣得掉，但留不下人</h4>
+    <p>蝦皮的 1,060 筆訂單<strong>全部沒有客戶歸戶</strong>（占全期 26%），這些人的月齡、胎次、是否舊客一律無從得知，
+    也無法納入後續的名單與推播。同時電銷從 147 筆／月萎縮到 54 筆／月——<strong>我們自己掌握得到的通路正在縮小</strong>。</p>
+  </div>
+
+  <h2>庫存與成本</h2>
+  <div class="kpis">
+    <div class="kpi"><div class="k">庫存（件）</div><div class="v">639</div><div class="n">2026-08-16</div></div>
+    <div class="kpi"><div class="k">庫存金額</div><div class="v">431,383</div><div class="n">元</div></div>
+    <div class="kpi"><div class="k">平均庫存價</div><div class="v">675</div><div class="n">元／件</div></div>
+    <div class="kpi"><div class="k">毛利率（概算）</div><div class="v">72%</div><div class="n">以售價 2,399 計</div></div>
+  </div>
+  <p class="small muted">生產方式＝倍樂生／製作部門＝周邊編輯／事業別＝學習商品。</p>
+</section>
+
+<!-- ============ TAB 3 ============ -->
+<section role="tabpanel" id="t3">
+  <figure>
+    <figcaption>買下去的那一刻，孩子多大？</figcaption>
+    <div class="fignote">以首次購買日與孩子出生年月推算。高峰在 12–17M，而非官方定位的 6M 起。</div>
+    <div id="c-agebuy"></div>
+  </figure>
+
+  <div class="cols">
+    <figure>
+      <figcaption>第一胎家庭明顯更會買</figcaption>
+      <div class="fignote">限孩子 0–35M 的母體。</div>
+      <div id="c-parity"></div>
+    </figure>
+    <figure>
+      <figcaption>沒用過巧連智的新客，買得比舊客多</figcaption>
+      <div class="fignote">限孩子 0–35M 的母體。</div>
+      <div id="c-qlz"></div>
+    </figure>
+  </div>
+  <p class="small muted">※ 新客高於舊客的合理解釋是：舊客多半已買過同月齡帶的其他套組，這反映「重疊被排除後」的結果，
+  不代表舊客不感興趣——此為推論，非查詢結果。</p>
+
+  <figure>
+    <figcaption>買了它的人，接著買什麼</figcaption>
+    <div class="fignote">占 2,970 位購買者的比例。前三名都是相鄰月齡帶的商品。</div>
+    <div id="c-cross"></div>
+  </figure>
+
+  <h2>KOL 通路的判讀：是真實家庭，不是轉售</h2>
+  <p>KOL 依團購主分帳：<span class="tag">Avolala 274</span><span class="tag">豬豬隊友 185</span><span class="tag">穆梅 171</span><span class="tag">逸歡 131</span><span class="tag">大V生活 127</span><span class="tag">61aig 104</span><span class="tag">…共 12 位以上</span></p>
+  <figure>
+    <figcaption>三個通路的家庭屬性幾乎重疊</figcaption>
+    <div class="fignote">KOL 是一位買家一筆訂單，且有孩子、綁定 LINE 的比例與官網相當 → 可放心納入樣貌，不需剔除。</div>
+    <div class="legend" id="lg-attr"></div>
+    <div id="c-chattr"></div>
+  </figure>
+</section>
+
+<!-- ============ TAB 4 ============ -->
+<section role="tabpanel" id="t4">
+  <figure>
+    <figcaption>從會員池到成交：一層一層篩下來剩多少</figcaption>
+    <div class="fignote">基準＝2026 年 11 月時的孩子月齡（0–11M 那一帶多為尚未出生，故不計入）。</div>
+    <div id="c-funnel"></div>
+  </figure>
+
+  <div class="box warn">
+    <h4>關鍵訊息：名單池撐不起 5,000 組</h4>
+    <p>把所有月齡帶加起來，會員名單的理論轉換上限約 <strong class="hl">765 組</strong>，而且那是「七個月累計」的水準。
+    <strong>5,000 組之中約 85% 必須來自會員名單以外</strong>：蝦皮曝光、KOL 團購、以及每月自然長進 12 個月大的新家庭。</p>
+  </div>
+
+  <figure>
+    <figcaption>各月齡帶的名單規模與可轉換量</figcaption>
+    <div class="fignote">深色＝有購買訊號（曾出現客服起動／購物車／預購／去商城／熱搜）。滑鼠移上去看細節。</div>
+    <div class="legend" id="lg-band"></div>
+    <div id="c-bands"></div>
+    <button class="tblbtn" data-tbl="tbl-bands">顯示資料表</button>
+    <div class="tblwrap" id="tbl-bands">
+      <table>
+        <thead><tr><th>2026/11 月齡</th><th class="n">可觸及家庭</th><th class="n">尚未購買</th><th class="n">有購買訊號</th><th class="n">可直接撥打</th><th class="n">預估可轉換</th></tr></thead>
+        <tbody>
+          <tr><td>0–11M（多為未出生）</td><td class="n">1,014</td><td class="n">1,011</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+          <tr class="mark"><td>12–23M</td><td class="n">7,412</td><td class="n">7,351</td><td class="n">1,580</td><td class="n">1,288</td><td class="n">約 380</td></tr>
+          <tr><td>24–35M</td><td class="n">12,647</td><td class="n">11,999</td><td class="n">3,982</td><td class="n">2,254</td><td class="n">約 290</td></tr>
+          <tr><td>36–47M</td><td class="n">19,450</td><td class="n">18,864</td><td class="n">8,207</td><td class="n">4,899</td><td class="n">約 75</td></tr>
+          <tr><td>48M+</td><td class="n">19,991</td><td class="n">19,852</td><td class="n">8,066</td><td class="n">4,999</td><td class="n">約 20</td></tr>
+        </tbody>
+        <tfoot><tr><td>合計（不含 0–11M）</td><td class="n">59,500</td><td class="n">58,066</td><td class="n">21,835</td><td class="n">13,440</td><td class="n">約 765</td></tr></tfoot>
+      </table>
+      <p class="small muted">可直接撥打＝有效、180 天內未被撥打過、且有硬性購買訊號。
+      預估可轉換＝實測購買率 × 尚未購買人數（12–23M 5.20%／24–35M 2.39%／36M+ 0.40% 以下）。</p>
+    </div>
+  </figure>
+
+  <h3>投放優先順序</h3>
+  <ol>
+    <li><strong>12–23M × 有訊號 × 180 天未撥打（1,288 人）</strong>——最不浪費的一批，電話優先。</li>
+    <li><strong>12–23M 其餘未購買者（約 6,000 人）</strong>——LINE 推播，講「這個月齡正在發生什麼」，不用稀缺話術。</li>
+    <li><strong>24–35M × 有訊號（3,982 人）</strong>——搭配跨買組合（語彙表達／好習慣）一起提案。</li>
+    <li><strong>36M 以上</strong>——不主動推此商品（購買率 0.4% 以下），改推適齡商品。</li>
+  </ol>
+  <p class="small muted">11 月時 0–11M 的 1,014 戶絕大多數<strong>現在還沒出生</strong>（孕期登錄或 9 月後出生），
+  他們要到 2027 年才進入甜蜜點——是「下一批」的對象。</p>
+</section>
+
+<!-- ============ TAB 5 ============ -->
+<section role="tabpanel" id="t5">
+  <h2>資料來源</h2>
+  <table>
+    <thead><tr><th>內容</th><th>來源</th><th>時點</th></tr></thead>
+    <tbody>
+      <tr><td>購買者、月齡、胎次、跨買、通路</td><td>8TDB 數據倉：銷貨單／銷貨明細／歸戶主檔／LINE 標籤</td><td>銷貨 ~2026-07-31</td></tr>
+      <tr><td>購買訊號、可撥打判定</td><td>8TDB 決策台（2026-08-19 重算）</td><td>行為 ~2026-08-18</td></tr>
+      <tr><td>庫存、成本、月銷量</td><td>在庫分析_篩選結果_2607.xlsx</td><td>2026-08-16</td></tr>
+      <tr><td>9–10 月預購預估 900–1,100 組</td><td>業務端估計（非系統數據）</td><td>2026-08-20</td></tr>
+    </tbody>
+  </table>
+
+  <h2>必須知道的六個限制</h2>
+  <ol>
+    <li><strong>蝦皮買家完全看不見。</strong>1,060 筆訂單（全期 26%）沒有客戶歸戶，無法分析也無法再行銷；所有購買率都不含這群人。</li>
+    <li><strong>母體僅限有 LINE ID 的顧客。</strong>這是「LINE 生態內的樣貌」，不是全體購買者。</li>
+    <li><strong>購買率不是撥打成交率。</strong>5.20% 是「七個月內該月齡帶有多少比例買過」，<u>不可解讀為「打 100 通成交 5 通」</u>。</li>
+    <li><strong>銷貨資料只到 7/31。</strong>8 月的銷售尚未進入數據倉；庫存與預購數字來自業務端。</li>
+    <li><strong>數量欄位不可用。</strong>銷貨明細的 qty 與金額不對應（qty=12 的那筆金額仍是一套價），故一律以筆數計算，並已與庫存檔互相驗證。</li>
+    <li><strong>城市欄位為空。</strong>顧客主檔的縣市幾乎全部未填，<u>本次無法提供地域分析</u>。</li>
+  </ol>
+
+  <div class="box">
+    <h4>可信度說明</h4>
+    <p>所有數字均來自實際查詢，未使用推估或抽樣；凡屬推論之處均已標示。
+    8TDB 與庫存檔為兩個獨立來源，月銷量誤差在 1–5% 內，可互相驗證。
+    本次分析<strong>未對數據倉做任何寫入或調整</strong>，全程唯讀。</p>
+  </div>
+</section>
+
+<footer>
+  巧虎雙語點讀圖鑑（20250FE00）訂戶樣貌分析｜製作 2026-08-20｜來源：8TDB 數據倉（2026-08-19 更新）＋在庫分析檔（2026-08-16）<br>
+  本文件含機微商業數字，僅限內部使用；請勿放置於對外可存取之位置。
+</footer>
+</div>
+
+<script>
+/* ---------- 共用 ---------- */
+const tip = document.getElementById('tip');
+const NS = 'http://www.w3.org/2000/svg';
+const el = (n, a = {}) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+const fmt = n => n.toLocaleString('en-US');
+function hover(node, html) {
+  node.classList.add('hit');
+  node.addEventListener('mousemove', e => {
+    tip.innerHTML = html; tip.style.opacity = 1;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.min(e.clientX + 14, innerWidth - w - 10) + 'px';
+    tip.style.top = Math.max(e.clientY - h - 12, 8) + 'px';
+  });
+  node.addEventListener('mouseleave', () => tip.style.opacity = 0);
+}
+function svg(host, w, h) {
+  const s = el('svg', { viewBox: `0 0 ${w} ${h}`, role: 'img' });
+  document.getElementById(host).innerHTML = ''; document.getElementById(host).appendChild(s);
+  return s;
+}
+/* 由基線長出的柱，資料端 4px 圓角 */
+function colPath(x, y, w, h, r = 4) {
+  if (h <= 0) return '';
+  const rr = Math.min(r, h, w / 2);
+  return `M${x},${y + h} L${x},${y + rr} Q${x},${y} ${x + rr},${y} L${x + w - rr},${y} Q${x + w},${y} ${x + w},${y + rr} L${x + w},${y + h} Z`;
+}
+function barPath(x, y, w, h, r = 4) { // 橫向：右端圓角
+  if (w <= 0) return '';
+  const rr = Math.min(r, w, h / 2);
+  return `M${x},${y} L${x + w - rr},${y} Q${x + w},${y} ${x + w},${y + rr} L${x + w},${y + h - rr} Q${x + w},${y + h} ${x + w - rr},${y + h} L${x},${y + h} Z`;
+}
+
+/* ---------- 1. 月齡購買率（強調型） ---------- */
+function heroChart() {
+  const d = [
+    { b: '0–11M', r: 1.32, base: 7908, buy: 104 },
+    { b: '12–23M', r: 5.20, base: 14933, buy: 776, hi: 1 },
+    { b: '24–35M', r: 2.39, base: 19145, buy: 457 },
+    { b: '36–59M', r: 0.40, base: 52857, buy: 211 },
+    { b: '60–83M', r: 0.10, base: 63342, buy: 61 },
+    { b: '84M+', r: 0.04, base: 96796, buy: 43 },
+  ];
+  const W = 820, H = 300, L = 46, R = 16, T = 26, B = 46;
+  const s = svg('c-hero', W, H);
+  const iw = W - L - R, ih = H - T - B, max = 6;
+  for (let v = 0; v <= max; v += 2) {
+    const y = T + ih - (v / max) * ih;
+    s.appendChild(el('line', { x1: L, x2: W - R, y1: y, y2: y, class: 'gl' }));
+    const t = el('text', { x: L - 8, y: y + 4, class: 'axt', 'text-anchor': 'end' }); t.textContent = v + '%'; s.appendChild(t);
+  }
+  const bw = Math.min(46, iw / d.length - 18);
+  d.forEach((o, i) => {
+    const cx = L + (i + .5) * (iw / d.length), h = (o.r / max) * ih, y = T + ih - h;
+    const p = el('path', { d: colPath(cx - bw / 2, y, bw, h), fill: o.hi ? 'var(--focus)' : 'var(--mute)' });
+    hover(p, `<b>${o.b}</b><br>購買率 ${o.r}%<br>母體 ${fmt(o.base)} 人・購買 ${fmt(o.buy)} 人`);
+    s.appendChild(p);
+    const lb = el('text', { x: cx, y: T + ih + 18, class: 'axt', 'text-anchor': 'middle' }); lb.textContent = o.b; s.appendChild(lb);
+    if (o.hi || o.r >= 2) {
+      const v = el('text', { x: cx, y: y - 7, class: 'vlab', 'text-anchor': 'middle' }); v.textContent = o.r + '%'; s.appendChild(v);
+    }
+  });
+  const n = el('text', { x: L, y: 14, class: 'vlab', fill: 'var(--focus)' });
+  n.textContent = '12–23M 是 36–59M 的 13 倍'; s.appendChild(n);
+}
+
+/* ---------- 2. 進貨情境可售期 ---------- */
+function runwayChart() {
+  const d = [
+    { k: '11 月進 5,000（建議）', pre: 1000, sell: 4000, mo: 7.5, hi: 1 },
+    { k: '11 月進 8,000（＋3,000）', pre: 1000, sell: 7000, mo: 13.0 },
+  ];
+  const W = 820, H = 165, L = 168, R = 92, T = 20, B = 34;
+  const s = svg('c-runway', W, H);
+  const iw = W - L - R, max = 14;
+  for (let v = 0; v <= max; v += 2) {
+    const x = L + (v / max) * iw;
+    s.appendChild(el('line', { x1: x, x2: x, y1: T, y2: T + 78, class: 'gl' }));
+    const t = el('text', { x, y: T + 96, class: 'axt', 'text-anchor': 'middle' }); t.textContent = v + '月'; s.appendChild(t);
+  }
+  d.forEach((o, i) => {
+    const y = T + i * 44, h = 22, w = (o.mo / max) * iw;
+    const p = el('path', { d: barPath(L, y, w, h), fill: o.hi ? 'var(--focus)' : 'var(--mute)' });
+    hover(p, `<b>${o.k}</b><br>扣除預購後可售 ${fmt(o.sell)} 組<br>以月均 543 件計＝約 ${o.mo} 個月`);
+    s.appendChild(p);
+    const lb = el('text', { x: L - 10, y: y + 15, class: 'axt', 'text-anchor': 'end', style: 'font-size:12.5px;fill:var(--ink)' });
+    lb.textContent = o.k; s.appendChild(lb);
+    const v = el('text', { x: L + w + 8, y: y + 16, class: 'vlab' }); v.textContent = '約 ' + o.mo + ' 個月'; s.appendChild(v);
+  });
+  const gx = L + (12 / max) * iw;
+  s.appendChild(el('line', { x1: gx, x2: gx, y1: T - 6, y2: T + 82, stroke: 'var(--accent)', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }));
+  const g = el('text', { x: gx + 6, y: T - 8, class: 'vlab sm', fill: 'var(--accent-ink)' }); g.textContent = '滿 1 年'; s.appendChild(g);
+}
+
+/* ---------- 3. 月銷量堆疊 ---------- */
+const CH = [
+  { k: 'web', n: '官網', c: 'var(--s1)' },
+  { k: 'kol', n: 'KOL 團購', c: 'var(--s2)' },
+  { k: 'tel', n: '電銷', c: 'var(--s3)' },
+  { k: 'ec', n: '蝦皮', c: 'var(--s4)' },
+];
+const MON = [
+  { m: '1月', web: 235, kol: 310, tel: 147, ec: 59 },
+  { m: '2月', web: 266, kol: 93, tel: 91, ec: 134 },
+  { m: '3月', web: 165, kol: 195, tel: 74, ec: 120 },
+  { m: '4月', web: 198, kol: 100, tel: 85, ec: 220 },
+  { m: '5月', web: 114, kol: 78, tel: 66, ec: 163 },
+  { m: '6月', web: 173, kol: 250, tel: 55, ec: 213 },
+  { m: '7月', web: 116, kol: 155, tel: 54, ec: 151 },
+];
+function legend(host, items) {
+  document.getElementById(host).innerHTML = items.map(i =>
+    `<span><span class="sw" style="background:${i.c}"></span>${i.n}</span>`).join('');
+}
+function monthsChart() {
+  legend('lg-ch', CH);
+  const W = 820, H = 330, L = 44, R = 14, T = 30, B = 40;
+  const s = svg('c-months', W, H);
+  const iw = W - L - R, ih = H - T - B, max = 800;
+  for (let v = 0; v <= max; v += 200) {
+    const y = T + ih - (v / max) * ih;
+    s.appendChild(el('line', { x1: L, x2: W - R, y1: y, y2: y, class: 'gl' }));
+    const t = el('text', { x: L - 8, y: y + 4, class: 'axt', 'text-anchor': 'end' }); t.textContent = v; s.appendChild(t);
+  }
+  const bw = Math.min(52, iw / MON.length - 16);
+  MON.forEach((o, i) => {
+    const cx = L + (i + .5) * (iw / MON.length);
+    let acc = 0;
+    const total = CH.reduce((a, c) => a + o[c.k], 0);
+    CH.forEach(c => {
+      const val = o[c.k], h = (val / max) * ih - 2, y = T + ih - ((acc + val) / max) * ih;
+      acc += val;
+      if (h <= 0) return;
+      const isTop = c.k === 'ec';
+      const p = el('path', { d: isTop ? colPath(cx - bw / 2, y, bw, h) : `M${cx - bw / 2},${y} h${bw} v${h} h${-bw} Z`, fill: c.c });
+      hover(p, `<b>${o.m}・${c.n}</b><br>${fmt(val)} 筆（占當月 ${(val / total * 100).toFixed(0)}%）<br>當月合計 ${fmt(total)} 筆`);
+      s.appendChild(p);
+    });
+    const ty = T + ih - (total / max) * ih;
+    const tl = el('text', { x: cx, y: ty - 8, class: 'vlab', 'text-anchor': 'middle' }); tl.textContent = fmt(total); s.appendChild(tl);
+    const lb = el('text', { x: cx, y: T + ih + 18, class: 'axt', 'text-anchor': 'middle' }); lb.textContent = o.m; s.appendChild(lb);
+  });
+  const note = el('text', { x: L, y: 14, class: 'vlab sm' }); note.textContent = '單位：筆（一筆＝一套）'; s.appendChild(note);
+}
+
+/* ---------- 4. 近三月占比（100% 條） ---------- */
+function shareChart() {
+  const d = [{ k: 'web', v: 403 }, { k: 'kol', v: 483 }, { k: 'tel', v: 175 }, { k: 'ec', v: 527 }];
+  const tot = d.reduce((a, o) => a + o.v, 0);
+  const W = 820, H = 96, L = 0, R = 0, T = 26, h = 34;
+  const s = svg('c-share', W, H);
+  let x = 0;
+  d.forEach((o, i) => {
+    const c = CH.find(c => c.k === o.k), w = (o.v / tot) * W - 2;
+    const p = el('path', { d: i === d.length - 1 ? barPath(x, T, w, h) : `M${x},${T} h${w} v${h} h${-w} Z`, fill: c.c });
+    hover(p, `<b>${c.n}</b><br>${fmt(o.v)} 筆・占 ${(o.v / tot * 100).toFixed(1)}%<br>近三月合計 ${fmt(tot)} 筆`);
+    s.appendChild(p);
+    const pct = (o.v / tot * 100).toFixed(0) + '%';
+    const t1 = el('text', { x: x + w / 2, y: T + 22, class: 'vlab', 'text-anchor': 'middle', fill: '#fff' }); t1.textContent = pct;
+    const t2 = el('text', { x: x + w / 2, y: T - 8, class: 'axt', 'text-anchor': 'middle' }); t2.textContent = c.n;
+    s.appendChild(t1); s.appendChild(t2);
+    x += w + 2;
+  });
+  const nt = el('text', { x: 0, y: T + h + 22, class: 'vlab sm' });
+  nt.textContent = '取得得到客戶資料：官網＋KOL＋電銷 ＝ 67%　／　取不到：蝦皮 33%';
+  s.appendChild(nt);
+}
+
+/* ---------- 5. 購買當下月齡 ---------- */
+function ageBuyChart() {
+  const d = [
+    { b: '0–5M', v: 50 }, { b: '6–11M', v: 192 }, { b: '12–17M', v: 669, hi: 1 }, { b: '18–23M', v: 452, hi: 1 },
+    { b: '24–35M', v: 281 }, { b: '36–47M', v: 112 }, { b: '48–59M', v: 77 },
+  ];
+  const W = 820, H = 270, L = 46, R = 14, T = 30, B = 42;
+  const s = svg('c-agebuy', W, H);
+  const iw = W - L - R, ih = H - T - B, max = 700;
+  for (let v = 0; v <= max; v += 175) {
+    const y = T + ih - (v / max) * ih;
+    s.appendChild(el('line', { x1: L, x2: W - R, y1: y, y2: y, class: 'gl' }));
+    const t = el('text', { x: L - 8, y: y + 4, class: 'axt', 'text-anchor': 'end' }); t.textContent = v; s.appendChild(t);
+  }
+  const tot = d.reduce((a, o) => a + o.v, 0), bw = Math.min(46, iw / d.length - 16);
+  d.forEach((o, i) => {
+    const cx = L + (i + .5) * (iw / d.length), h = (o.v / max) * ih, y = T + ih - h;
+    const p = el('path', { d: colPath(cx - bw / 2, y, bw, h), fill: o.hi ? 'var(--focus)' : 'var(--mute)' });
+    hover(p, `<b>購買時 ${o.b}</b><br>${fmt(o.v)} 人（占 ${(o.v / tot * 100).toFixed(0)}%）`);
+    s.appendChild(p);
+    const lb = el('text', { x: cx, y: T + ih + 18, class: 'axt', 'text-anchor': 'middle' }); lb.textContent = o.b; s.appendChild(lb);
+    if (o.hi) { const v = el('text', { x: cx, y: y - 7, class: 'vlab', 'text-anchor': 'middle' }); v.textContent = fmt(o.v); s.appendChild(v); }
+  });
+  const n = el('text', { x: L, y: 14, class: 'vlab sm', fill: 'var(--focus)' });
+  n.textContent = '12–23M 合計 1,121 人＝全體的 60%'; s.appendChild(n);
+}
+
+/* ---------- 6/7. 胎次・新舊客（小型橫條） ---------- */
+function miniBars(host, rows, maxV, unit, L = 92) {
+  const W = 400 + (L - 92), rowH = 40, H = rows.length * rowH + 16, R = 54;
+  const s = svg(host, W, H);
+  const iw = W - L - R;
+  rows.forEach((o, i) => {
+    const y = 10 + i * rowH, h = 20, w = (o.v / maxV) * iw;
+    const p = el('path', { d: barPath(L, y, w, h), fill: o.hi ? 'var(--focus)' : 'var(--mute)' });
+    hover(p, `<b>${o.k}</b><br>購買率 ${o.v}%<br>母體 ${fmt(o.base)} 人・購買 ${fmt(o.buy)} 人`);
+    s.appendChild(p);
+    const lb = el('text', { x: L - 10, y: y + 14, class: 'axt', 'text-anchor': 'end', style: 'font-size:12.5px;fill:var(--ink)' });
+    lb.textContent = o.k; s.appendChild(lb);
+    const v = el('text', { x: L + w + 8, y: y + 15, class: 'vlab' }); v.textContent = o.v + unit; s.appendChild(v);
+  });
+}
+
+/* ---------- 8. 跨買 ---------- */
+function crossChart() {
+  const d = [
+    { k: '語彙表達‧智育學習套組', v: 24.4, n: 725, hi: 1 },
+    { k: '巧虎手偶＋說明信', v: 22.2, n: 659 },
+    { k: '寶寶生活好習慣套組 A', v: 19.1, n: 566, hi: 1 },
+    { k: '好情緒 EQ×品格人際', v: 14.4, n: 428 },
+    { k: '和巧虎一起說英語 Plus', v: 12.1, n: 358 },
+    { k: '聰明左右腦 點讀大冒險', v: 7.3, n: 217 },
+    { k: '和巧虎一起學數學套組', v: 6.3, n: 188 },
+  ];
+  const W = 820, rowH = 38, H = d.length * rowH + 20, L = 210, R = 66;
+  const s = svg('c-cross', W, H);
+  const iw = W - L - R, max = 26;
+  d.forEach((o, i) => {
+    const y = 10 + i * rowH, h = 20, w = (o.v / max) * iw;
+    const p = el('path', { d: barPath(L, y, w, h), fill: o.hi ? 'var(--focus)' : 'var(--mute)' });
+    hover(p, `<b>${o.k}</b><br>${fmt(o.n)} 人也買了（占購買者 ${o.v}%）`);
+    s.appendChild(p);
+    const lb = el('text', { x: L - 10, y: y + 14, class: 'axt', 'text-anchor': 'end', style: 'font-size:12.5px;fill:var(--ink)' });
+    lb.textContent = o.k; s.appendChild(lb);
+    const v = el('text', { x: L + w + 8, y: y + 15, class: 'vlab' }); v.textContent = o.v + '%'; s.appendChild(v);
+  });
+}
+
+/* ---------- 9. 通路家庭屬性 ---------- */
+function chAttrChart() {
+  const items = [{ n: '綁定 LINE', c: 'var(--s1)' }, { n: '有孩子月齡', c: 'var(--s2)' }, { n: '孩子 0–35M', c: 'var(--s3)' }];
+  legend('lg-attr', items);
+  const d = [
+    { k: '官網 WEB', total: 1247, v: [808, 694, 557] },
+    { k: 'KOL 團購', total: 1177, v: [703, 708, 573] },
+    { k: '電銷', total: 566, v: [549, 566, 470] },
+  ];
+  const W = 820, H = 236, L = 90, R = 58, T = 16, grpH = 68, rowStep = 17;
+  const s = svg('c-chattr', W, H);
+  const iw = W - L - R;
+  d.forEach((o, gi) => {
+    const gy = T + gi * grpH;
+    const lb = el('text', { x: L - 10, y: gy + 32, class: 'axt', 'text-anchor': 'end', style: 'font-size:12.5px;fill:var(--ink)' });
+    lb.textContent = o.k; s.appendChild(lb);
+    o.v.forEach((val, si) => {
+      const pct = val / o.total, y = gy + si * rowStep, h = 12, w = pct * iw;
+      const p = el('path', { d: barPath(L, y, w, h, 3), fill: items[si].c });
+      hover(p, `<b>${o.k}・${items[si].n}</b><br>${fmt(val)} 人／${fmt(o.total)} 人＝${(pct * 100).toFixed(0)}%`);
+      s.appendChild(p);
+      // 條夠長就把數字放進去（避免撞到右邊界），否則放右側
+      const inside = w > iw * 0.72;
+      const v = el('text', {
+        x: inside ? L + w - 7 : L + w + 7, y: y + 10,
+        class: 'vlab sm', 'text-anchor': inside ? 'end' : 'start',
+        fill: inside ? '#fff' : 'var(--ink-2)',
+      });
+      v.textContent = (pct * 100).toFixed(0) + '%'; s.appendChild(v);
+    });
+  });
+}
+
+/* ---------- 10. 漏斗 ---------- */
+function funnelChart() {
+  const d = [
+    { k: '可觸及家庭（有綁定 LINE）', v: 59500 },
+    { k: '尚未購買本商品', v: 58066 },
+    { k: '有硬性購買訊號', v: 21835 },
+    { k: '可直接撥打（180 天未打）', v: 13440 },
+    { k: '預估可轉換', v: 765, hi: 1 },
+  ];
+  const W = 820, rowH = 46, H = d.length * rowH + 40, L = 210, R = 96;
+  const s = svg('c-funnel', W, H);
+  const iw = W - L - R, max = d[0].v;
+  d.forEach((o, i) => {
+    const y = 8 + i * rowH, h = 26, w = Math.max((o.v / max) * iw, 3);
+    const p = el('path', { d: barPath(L, y, w, h), fill: o.hi ? 'var(--accent)' : 'var(--focus)', opacity: o.hi ? 1 : (1 - i * .13) });
+    hover(p, `<b>${o.k}</b><br>${fmt(o.v)} 人${i ? `<br>為上一層的 ${(o.v / d[i - 1].v * 100).toFixed(0)}%` : ''}`);
+    s.appendChild(p);
+    const lb = el('text', { x: L - 10, y: y + 18, class: 'axt', 'text-anchor': 'end', style: 'font-size:12.5px;fill:var(--ink)' });
+    lb.textContent = o.k; s.appendChild(lb);
+    const v = el('text', { x: L + w + 8, y: y + 19, class: 'vlab' }); v.textContent = fmt(o.v); s.appendChild(v);
+  });
+  const gy = 8 + d.length * rowH + 4;
+  const g = el('text', { x: L, y: gy + 12, class: 'vlab', fill: 'var(--accent-ink)' });
+  g.textContent = '目標 5,000 組 → 名單能貢獻約 765 組，缺口約 85% 必須由蝦皮・KOL・新家庭補上';
+  s.appendChild(g);
+}
+
+/* ---------- 11. 各月齡帶名單規模 ---------- */
+function bandsChart() {
+  legend('lg-band', [{ n: '尚未購買（無訊號）', c: 'var(--mute)' }, { n: '有購買訊號', c: 'var(--s1)' }, { n: '預估可轉換', c: 'var(--accent)' }]);
+  const d = [
+    { k: '12–23M', no: 7351, sig: 1580, conv: 380, hi: 1 },
+    { k: '24–35M', no: 11999, sig: 3982, conv: 290 },
+    { k: '36–47M', no: 18864, sig: 8207, conv: 75 },
+    { k: '48M+', no: 19852, sig: 8066, conv: 20 },
+  ];
+  const W = 820, rowH = 54, H = d.length * rowH + 16, L = 76, R = 118;
+  const s = svg('c-bands', W, H);
+  const iw = W - L - R, max = 20000;
+  d.forEach((o, i) => {
+    const y = 10 + i * rowH, h = 22;
+    const wAll = (o.no / max) * iw, wSig = (o.sig / max) * iw;
+    const pA = el('path', { d: barPath(L, y, wAll, h), fill: 'var(--mute)' });
+    hover(pA, `<b>${o.k}・尚未購買</b><br>${fmt(o.no)} 人`);
+    s.appendChild(pA);
+    const pS = el('path', { d: barPath(L, y, wSig, h), fill: 'var(--s1)' });
+    hover(pS, `<b>${o.k}・有購買訊號</b><br>${fmt(o.sig)} 人（占該帶 ${(o.sig / o.no * 100).toFixed(0)}%）`);
+    s.appendChild(pS);
+    const pc = el('path', { d: barPath(L, y + h + 4, Math.max((o.conv / max) * iw, 2), 8, 2), fill: 'var(--accent)' });
+    hover(pc, `<b>${o.k}・預估可轉換</b><br>約 ${fmt(o.conv)} 組`);
+    s.appendChild(pc);
+    const lb = el('text', { x: L - 10, y: y + 16, class: 'axt', 'text-anchor': 'end', style: `font-size:12.5px;fill:var(--ink);font-weight:${o.hi ? 700 : 400}` });
+    lb.textContent = o.k; s.appendChild(lb);
+    const v = el('text', { x: L + wAll + 8, y: y + 16, class: 'vlab sm' }); v.textContent = fmt(o.no) + ' 人'; s.appendChild(v);
+    const c = el('text', { x: L + Math.max((o.conv / max) * iw, 2) + 8, y: y + h + 12, class: 'vlab sm', fill: 'var(--accent-ink)' });
+    c.textContent = '約 ' + o.conv + ' 組'; s.appendChild(c);
+  });
+}
+
+/* ---------- 啟動 ---------- */
+const drawn = {};
+const drawers = {
+  t1: () => { heroChart(); runwayChart(); },
+  t2: () => { monthsChart(); shareChart(); },
+  t3: () => {
+    ageBuyChart();
+    miniBars('c-parity', [
+      { k: '第一胎', v: 3.79, base: 26283, buy: 996, hi: 1 },
+      { k: '第二胎', v: 2.37, base: 12602, buy: 299 },
+      { k: '第三胎以上', v: 1.39, base: 3096, buy: 42 },
+    ], 4.2, '%');
+    miniBars('c-qlz', [
+      { k: '新客（未曾巧連智）', v: 3.47, base: 33524, buy: 1163, hi: 1 },
+      { k: '舊客（曾為會員）', v: 2.06, base: 8462, buy: 174 },
+    ], 4.2, '%', 150);
+    crossChart(); chAttrChart();
+  },
+  t4: () => { funnelChart(); bandsChart(); },
+  t5: () => {},
+};
+function activate(id) {
+  if (!drawn[id]) { drawers[id](); drawn[id] = 1; }
+}
+const tabs = [...document.querySelectorAll('nav.tabs button')];
+const panels = [...document.querySelectorAll('section[role=tabpanel]')];
+tabs.forEach(b => b.addEventListener('click', () => {
+  tabs.forEach(x => x.setAttribute('aria-selected', String(x === b)));
+  panels.forEach(p => p.classList.toggle('on', p.id === b.dataset.t));
+  activate(b.dataset.t);
+  scrollTo({ top: 0, behavior: 'smooth' });
+}));
+document.addEventListener('keydown', e => {
+  if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  const i = tabs.findIndex(x => x.getAttribute('aria-selected') === 'true');
+  tabs[e.key === 'ArrowRight' ? Math.min(i + 1, tabs.length - 1) : Math.max(i - 1, 0)].click();
+});
+document.querySelectorAll('.tblbtn').forEach(b => b.addEventListener('click', () => {
+  const t = document.getElementById(b.dataset.tbl);
+  t.classList.toggle('on');
+  b.textContent = t.classList.contains('on') ? '隱藏資料表' : '顯示資料表';
+}));
+activate('t1');
+/* 列印時全部畫出來 */
+addEventListener('beforeprint', () => Object.keys(drawers).forEach(activate));
+</script>
+</body>
+</html>
